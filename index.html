@@ -26,6 +26,15 @@
     <iframe id="frame" title="MCRMB 充值页面" src="about:blank" allow="payment"></iframe>
     <noscript>请启用 JavaScript 以使用自定义域名访问 MCRMB 充值页面。</noscript>
     <script>
+    // 接收 iframe 内页面（主站）发来的 title
+    window.addEventListener('message', function (e) {
+        if (e.origin !== 'https://www.mcrmb.com' && e.origin !== 'http://www.mcrmb.com') return;
+        var data = e.data;
+        if (data && data.type === 'mcrmb:title' && typeof data.title === 'string' && data.title) {
+            document.title = data.title;
+        }
+    }, false);
+
     (function () {
         var host = (window.location.hostname || '').toLowerCase();
         var frame = document.getElementById('frame');
@@ -52,8 +61,9 @@
             return;
         }
 
-        // 自定义域名：主站 User/cname 会按 get.domain 查询 server.sdomain，
-        // 再根据 fkmode 进入 Charge/showCharge 或 Send/showShop。
+        // 统一传完整 hostname：
+        // - 自有域名（pay.xxx.com）主站按 server.sdomain 查
+        // - 二级域名（xxxx.mcrmb.com）主站未命中 sdomain 时，再按 ssdomain 的第一段 xxxx 兜底
         frame.src = 'https://www.mcrmb.com/cname?domain=' + encodeURIComponent(host);
         frame.style.display = 'block';
     })();
