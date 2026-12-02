@@ -1,1 +1,62 @@
-mcrmb public file cdn working~
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>MCRMB</title>
+    <style>
+        html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
+        #frame { display: none; width: 100%; height: 100%; border: 0; }
+        #tips { padding: 10px; }
+        #tips h3 { margin: 0 0 10px; font-size: 20px; font-weight: bold; }
+        #tips input { width: 150px; }
+        #placeholder { padding: 10px; }
+    </style>
+</head>
+<body>
+    <div id="tips" hidden>
+        <h3>自定义域名使用指引</h3>
+        <ul>
+            <li>请把您的域名添加一个 CNAME 记录指向 <input type="text" value="cname.mcrmb.com." readonly>，并在 MCRMB 系统服务器设置中添加你的自用域名。</li>
+            <li>例如你的域名是 niubi.com，希望使用 pay.niubi.com 来访问充值页面。请在 DNS 解析面板中添加主机 <input type="text" value="pay" readonly>，记录值为 <input type="text" value="cname.mcrmb.com." readonly>。</li>
+            <li>为方便域名绑定，该服务采用香港服务器，流量成本较高，请勿使用监控工具频繁请求本服务，否则可能封禁 IP。</li>
+        </ul>
+    </div>
+    <div id="placeholder" hidden>mcrmb public file cdn working~</div>
+    <iframe id="frame" title="MCRMB 充值页面" src="about:blank" allow="payment"></iframe>
+    <noscript>请启用 JavaScript 以使用自定义域名访问 MCRMB 充值页面。</noscript>
+    <script>
+    (function () {
+        var host = (window.location.hostname || '').toLowerCase();
+        var frame = document.getElementById('frame');
+        var tips = document.getElementById('tips');
+        var placeholder = document.getElementById('placeholder');
+
+        document.title = (host ? host.toUpperCase() + ' | ' : '') + '由MCRMB提供技术支持';
+
+        // 主站本身：直接跳回主站，避免 iframe 自我嵌套
+        if (host === 'www.mcrmb.com' || host === 'mcrmb.com') {
+            window.location.replace('https://www.mcrmb.com/');
+            return;
+        }
+
+        // 保留原 CDN 首页的占位内容
+        if (host === 'cdn.mcrmb.com') {
+            placeholder.hidden = false;
+            return;
+        }
+
+        // CNAME 接入域名本身 / 无 hostname：展示使用指引
+        if (host === 'cname.mcrmb.com' || !host) {
+            tips.hidden = false;
+            return;
+        }
+
+        // 自定义域名：主站 User/cname 会按 get.domain 查询 server.sdomain，
+        // 再根据 fkmode 进入 Charge/showCharge 或 Send/showShop。
+        frame.src = 'https://www.mcrmb.com/cname?domain=' + encodeURIComponent(host);
+        frame.style.display = 'block';
+    })();
+    </script>
+</body>
+</html>
